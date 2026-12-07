@@ -1,0 +1,428 @@
+﻿@{
+    ViewData["Title"] = "Bilgisayar Profilini Oluştur";
+
+    // Controller'dan gelen marka listesi
+    List<string> markalar = ViewBag.Markalar;
+
+    // Kullanım alanları
+    List<string> kullanimAlanlari = ViewBag.KullanimAlanlari;
+
+    // Bilgisayar türleri
+    List<string> bilgisayarTurleri = ViewBag.BilgisayarTurleri;
+}
+
+
+<div class="container py-5">
+
+    @* =====================================================
+       SAYFA BAŞLIĞI
+       ===================================================== *@
+
+    <div class="text-center mb-5">
+
+        <span class="badge bg-primary-subtle text-primary px-3 py-2 mb-3">
+            Bilgisayar Kararı
+        </span>
+
+        <h1 class="fw-bold mb-3">
+            Size uygun bilgisayarı bulalım
+        </h1>
+
+        <p class="text-muted mx-auto" style="max-width: 700px;">
+
+            Bilgisayarı hangi amaçla kullanacağınızı,
+            bütçenizi ve tercihlerinizi belirleyin.
+            KararMate bu bilgilere göre seçenekleri değerlendirecek.
+
+        </p>
+
+    </div>
+
+
+
+    @* =====================================================
+       FORM
+       ===================================================== *@
+
+    <form asp-controller="Home"
+          asp-action="BilgisayarProfil"
+          method="post">
+
+
+        <div class="row g-4">
+
+
+            @* =================================================
+               1. KULLANIM AMACI
+               ================================================= *@
+
+            <div class="col-lg-7">
+
+                <div class="hero-card h-100">
+
+                    <div class="d-flex align-items-center mb-4">
+
+                        <div class="category-icon me-3 mb-0">
+                            <i class="bi bi-bullseye"></i>
+                        </div>
+
+                        <div>
+
+                            <h4 class="fw-bold mb-1">
+                                Bilgisayarı ne için kullanacaksınız?
+                            </h4>
+
+                            <p class="text-muted mb-0">
+                                Birden fazla seçenek işaretleyebilirsiniz.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="row g-3">
+
+                        @foreach (var alan in kullanimAlanlari)
+                        {
+                            <div class="col-md-6">
+
+                                <label class="choice-card">
+
+                                    <input type="checkbox"
+                                           name="kullanimAmaclari"
+                                           value="@alan"
+                                           class="d-none usage-checkbox" />
+
+                                    <div class="choice-card-content">
+
+                                        <div class="choice-check">
+
+                                            <i class="bi bi-check"></i>
+
+                                        </div>
+
+                                        <div>
+
+                                            <strong>
+                                                @alan
+                                            </strong>
+
+                                            <div class="small text-muted mt-1">
+
+                                                @if (alan == "Oyun")
+                                                {
+                                                    <span>
+                                                        Oyun performansı ve ekran kartı önemli.
+                                                    </span>
+                                                }
+                                                else if (alan == "Yazılım geliştirme")
+                                                {
+                                                    <span>
+                                                        İşlemci, RAM ve genel performans önemli.
+                                                    </span>
+                                                }
+                                                else if (alan == "Ofis / günlük kullanım")
+                                                {
+                                                    <span>
+                                                        Günlük kullanım ve taşınabilirlik önemli.
+                                                    </span>
+                                                }
+                                                else if (alan == "Eğitim")
+                                                {
+                                                    <span>
+                                                        Fiyat, kullanım kolaylığı ve pil önemli.
+                                                    </span>
+                                                }
+                                                else if (alan == "Tasarım / grafik")
+                                                {
+                                                    <span>
+                                                        Ekran ve grafik performansı önemli.
+                                                    </span>
+                                                }
+                                                else if (alan == "Video düzenleme")
+                                                {
+                                                    <span>
+                                                        İşlemci, RAM ve grafik performansı önemli.
+                                                    </span>
+                                                }
+
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                </label>
+
+                            </div>
+                        }
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            @* =================================================
+               2. BÜTÇE
+               ================================================= *@
+
+            <div class="col-lg-5">
+
+                <div class="hero-card h-100">
+
+                    <h4 class="fw-bold mb-4">
+                        Bütçeniz
+                    </h4>
+
+
+                    <label class="form-label fw-semibold">
+                        Maksimum bütçe
+                    </label>
+
+
+                    <div class="input-group input-group-lg">
+
+                        <input type="number"
+                               name="butce"
+                               class="form-control"
+                               min="5000"
+                               max="200000"
+                               step="1000"
+                               placeholder="Örneğin: 50000"
+                               required />
+
+                        <span class="input-group-text">
+                            TL
+                        </span>
+
+                    </div>
+
+
+                    <p class="small text-muted mt-2">
+                        Karşılayabileceğiniz maksimum bütçeyi girin.
+                    </p>
+
+
+                    <hr class="my-4" />
+
+
+                    <h5 class="fw-bold mb-3">
+                        En önemli özelliğiniz
+                    </h5>
+
+
+                    <div class="d-grid gap-2">
+
+                        <label class="priority-option">
+
+                            <input type="radio"
+                                   name="oncelik"
+                                   value="Performans"
+                                   checked />
+
+                            <span>
+                                Performans
+                            </span>
+
+                        </label>
+
+
+                        <label class="priority-option">
+
+                            <input type="radio"
+                                   name="oncelik"
+                                   value="Taşınabilirlik" />
+
+                            <span>
+                                Taşınabilirlik
+                            </span>
+
+                        </label>
+
+
+                        <label class="priority-option">
+
+                            <input type="radio"
+                                   name="oncelik"
+                                   value="Dengeli" />
+
+                            <span>
+                                Dengeli kullanım
+                            </span>
+
+                        </label>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            @* =================================================
+               3. MARKA
+               ================================================= *@
+
+            <div class="col-md-6">
+
+                <div class="hero-card h-100">
+
+                    <h4 class="fw-bold mb-3">
+                        Marka tercihiniz
+                    </h4>
+
+                    <p class="text-muted">
+                        Belirli bir markaya bağlı değilseniz
+                        "Marka fark etmez" seçebilirsiniz.
+                    </p>
+
+
+                    <select name="marka"
+                            class="form-select form-select-lg">
+
+                        @foreach (var marka in markalar)
+                        {
+                            <option value="@marka">
+                                @marka
+                            </option>
+                        }
+
+                    </select>
+
+                </div>
+
+            </div>
+
+
+
+            @* =================================================
+               4. BİLGİSAYAR TÜRÜ
+               ================================================= *@
+
+            <div class="col-md-6">
+
+                <div class="hero-card h-100">
+
+                    <h4 class="fw-bold mb-3">
+                        Bilgisayar türü
+                    </h4>
+
+                    <p class="text-muted">
+                        Kullanımınıza uygun bilgisayar türünü seçin.
+                    </p>
+
+
+                    <select name="bilgisayarTuru"
+                            class="form-select form-select-lg">
+
+                        @foreach (var tur in bilgisayarTurleri)
+                        {
+                            <option value="@tur">
+                                @tur
+                            </option>
+                        }
+
+                    </select>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        @* =====================================================
+           BİLGİLENDİRME
+           ===================================================== *@
+
+        <div class="alert alert-primary mt-4">
+
+            <div class="d-flex gap-3">
+
+                <i class="bi bi-info-circle fs-4"></i>
+
+                <div>
+
+                    <strong>
+                        KararMate nasıl değerlendirecek?
+                    </strong>
+
+                    <p class="mb-0 mt-1">
+
+                        Kullanım amacınız, bütçeniz, marka ve bilgisayar
+                        türü tercihiniz birlikte değerlendirilerek
+                        size en uygun seçenekler sıralanacaktır.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        @* =====================================================
+           DEVAM ET BUTONU
+           ===================================================== *@
+
+        <div class="text-center mt-5">
+
+            <button type="submit"
+                    class="btn btn-karar btn-lg px-5">
+
+                Bilgisayarları Değerlendir
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+
+@section Scripts {
+
+<script>
+
+    /*
+        Kullanım amacı kartına tıklandığında
+        checkbox seçimini görsel olarak gösteriyoruz.
+    */
+
+    document
+        .querySelectorAll(".usage-checkbox")
+        .forEach(function (checkbox) {
+
+            checkbox.addEventListener("change", function () {
+
+                const card =
+                    this.closest(".choice-card");
+
+                if (this.checked) {
+
+                    card.classList.add("selected");
+
+                }
+                else {
+
+                    card.classList.remove("selected");
+
+                }
+
+            });
+
+        });
+
+</script>
+
+}

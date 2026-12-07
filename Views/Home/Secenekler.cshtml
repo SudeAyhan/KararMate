@@ -1,0 +1,448 @@
+﻿@{
+    ViewData["Title"] = "Seçenekleri Değerlendir";
+
+    // Controller'dan gelen bilgiler
+    string kararTuru = ViewBag.KararTuru;
+    string kararBasligi = ViewBag.KararBasligi;
+
+    List<string> kriterAdlari = ViewBag.KriterAdlari;
+    List<int> kriterAgirlari = ViewBag.KriterAgirlari;
+}
+
+
+<div class="container py-5">
+
+    @* =====================================================
+       SAYFA BAŞLIĞI
+       ===================================================== *@
+
+    <div class="mb-5">
+
+        <span class="badge bg-primary-subtle text-primary px-3 py-2 mb-3">
+            2. Adım
+        </span>
+
+        <h1 class="fw-bold">
+            Seçenekleri Değerlendir
+        </h1>
+
+        <p class="text-muted">
+            <strong>@kararBasligi</strong> için seçenekleri
+            ekleyin ve her kriteri 1 ile 10 arasında puanlayın.
+        </p>
+
+    </div>
+
+
+    @* =====================================================
+       KARŞILAŞTIRMA FORMU
+       ===================================================== *@
+
+    <form asp-controller="Home"
+          asp-action="Sonuc"
+          method="post">
+
+
+        @* Karar bilgilerini Sonuc action'ına gönderiyoruz. *@
+
+        <input type="hidden"
+               name="kararTuru"
+               value="@kararTuru" />
+
+        <input type="hidden"
+               name="kararBasligi"
+               value="@kararBasligi" />
+
+
+        @* =================================================
+           KRİTERLERİ GİZLİ OLARAK TAŞI
+           ================================================= *@
+
+        @for (int i = 0; i < kriterAdlari.Count; i++)
+        {
+            <input type="hidden"
+                   name="kriterAdlari"
+                   value="@kriterAdlari[i]" />
+
+            <input type="hidden"
+                   name="kriterAgirlari"
+                   value="@kriterAgirlari[i]" />
+        }
+
+
+        @* =================================================
+           SEÇENEKLER
+           ================================================= *@
+
+        <div id="seceneklerContainer">
+
+
+            @* İlk seçenek *@
+
+            <div class="hero-card secenek-card mb-4">
+
+                <div class="d-flex justify-content-between align-items-center mb-4">
+
+                    <h4 class="fw-bold mb-0">
+                        Seçenek 1
+                    </h4>
+
+                </div>
+
+
+                @* Seçenek adı *@
+
+                <div class="mb-4">
+
+                    <label class="form-label fw-semibold">
+                        Seçenek Adı
+                    </label>
+
+                    <input type="text"
+                           name="secenekAdlari"
+                           class="form-control form-control-lg"
+                           placeholder="Örneğin: ABC Yazılım"
+                           required />
+
+                </div>
+
+
+                <h5 class="fw-bold mb-3">
+                    Kriter Puanları
+                </h5>
+
+
+                <div class="row g-3">
+
+                    @for (int j = 0; j < kriterAdlari.Count; j++)
+                    {
+                        <div class="col-md-6">
+
+                            <div class="border rounded-4 p-3">
+
+                                <div class="d-flex justify-content-between mb-2">
+
+                                    <span class="fw-semibold">
+                                        @kriterAdlari[j]
+                                    </span>
+
+                                    <span class="text-primary fw-semibold">
+                                        @kriterAgirlari[j]%
+                                    </span>
+
+                                </div>
+
+
+                                <div class="d-flex align-items-center gap-3">
+
+                                    @* 
+                                        Her puan doğrudan puanlar listesine gider.
+                                        Örneğin:
+                                        9
+                                        7
+                                        6
+                                        8
+                                    *@
+
+                                    <input type="range"
+                                           min="1"
+                                           max="10"
+                                           value="5"
+                                           name="puanlar"
+                                           class="form-range puan-slider" />
+
+
+                                    <span class="badge bg-primary puan-degeri">
+                                        5
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+                    }
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        @* =================================================
+           SEÇENEK EKLE
+           ================================================= *@
+
+        <div class="text-center mb-5">
+
+            <button type="button"
+                    id="secenekEkle"
+                    class="btn btn-outline-primary px-4">
+
+                <i class="bi bi-plus-circle"></i>
+
+                Seçenek Ekle
+
+            </button>
+
+            <p class="text-muted small mt-2">
+                En az iki seçenek eklemeniz önerilir.
+            </p>
+
+        </div>
+
+
+        @* =================================================
+           KARŞILAŞTIR
+           ================================================= *@
+
+        <div class="text-end">
+
+            <button type="submit"
+                    class="btn btn-karar btn-lg px-5">
+
+                Karşılaştırmayı Yap
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+
+@section Scripts {
+
+<script>
+
+    /*
+        Şu anda kaçıncı seçenek olduğunu tutuyoruz.
+
+        İlk seçenek zaten sayfada var.
+        Bu yüzden ikinci seçenek eklenirken 1'den başlıyoruz.
+    */
+
+    let secenekSayisi = 1;
+
+
+    /*
+        Controller'dan gelen kriter bilgilerini JavaScript'e aktarıyoruz.
+    */
+
+    const kriterler = [
+
+        @for (int i = 0; i < kriterAdlari.Count; i++)
+        {
+            @: {
+            @:     ad: "@Html.Raw(kriterAdlari[i])",
+            @:     agirlik: @kriterAgirlari[i]
+            @: },
+        }
+
+    ];
+
+
+    /*
+        Yeni seçenek ekleme butonu.
+    */
+
+    document
+        .getElementById("secenekEkle")
+        .addEventListener("click", function () {
+
+            const index = secenekSayisi;
+
+
+            let html = `
+
+                <div class="hero-card secenek-card mb-4">
+
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+
+                        <h4 class="fw-bold mb-0">
+                            Seçenek ${index + 1}
+                        </h4>
+
+                        <button type="button"
+                                class="btn btn-outline-danger btn-sm secenekSil">
+
+                            Seçeneği Sil
+
+                        </button>
+
+                    </div>
+
+
+                    <div class="mb-4">
+
+                        <label class="form-label fw-semibold">
+                            Seçenek Adı
+                        </label>
+
+                        <input type="text"
+                               name="secenekAdlari"
+                               class="form-control form-control-lg"
+                               placeholder="Seçenek adını girin"
+                               required />
+
+                    </div>
+
+
+                    <h5 class="fw-bold mb-3">
+                        Kriter Puanları
+                    </h5>
+
+
+                    <div class="row g-3">
+
+            `;
+
+
+            /*
+                Her kriter için bir puan alanı oluşturuyoruz.
+            */
+
+            kriterler.forEach(function (kriter) {
+
+                html += `
+
+                    <div class="col-md-6">
+
+                        <div class="border rounded-4 p-3">
+
+                            <div class="d-flex justify-content-between mb-2">
+
+                                <span class="fw-semibold">
+                                    ${kriter.ad}
+                                </span>
+
+                                <span class="text-primary fw-semibold">
+                                    ${kriter.agirlik}%
+                                </span>
+
+                            </div>
+
+
+                            <div class="d-flex align-items-center gap-3">
+
+                                <input type="range"
+                                       min="1"
+                                       max="10"
+                                       value="5"
+                                       name="puanlar"
+                                       class="form-range puan-slider" />
+
+                                <span class="badge bg-primary puan-degeri">
+                                    5
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                `;
+
+            });
+
+
+            html += `
+
+                    </div>
+
+                </div>
+
+            `;
+
+
+            /*
+                Yeni seçenek kartını sayfaya ekliyoruz.
+            */
+
+            document
+                .getElementById("seceneklerContainer")
+                .insertAdjacentHTML("beforeend", html);
+
+
+            secenekSayisi++;
+
+
+            /*
+                Yeni oluşturulan sliderların çalışmasını sağlıyoruz.
+            */
+
+            sliderlariAyarla();
+
+
+            /*
+                Yeni oluşturulan sil butonlarını çalıştırıyoruz.
+            */
+
+            silmeButonlariniAyarla();
+
+        });
+
+
+
+    /*
+        Sliderların üzerindeki puanı günceller.
+    */
+
+    function sliderlariAyarla() {
+
+        document
+            .querySelectorAll(".puan-slider")
+            .forEach(function (slider) {
+
+                slider.oninput = function () {
+
+                    const puanKutusu =
+                        this.parentElement.querySelector(".puan-degeri");
+
+                    puanKutusu.textContent = this.value;
+
+                };
+
+            });
+
+    }
+
+
+
+    /*
+        Seçenek silme işlemini yapar.
+    */
+
+    function silmeButonlariniAyarla() {
+
+        document
+            .querySelectorAll(".secenekSil")
+            .forEach(function (button) {
+
+                button.onclick = function () {
+
+                    this.closest(".secenek-card").remove();
+
+                };
+
+            });
+
+    }
+
+
+
+    /*
+        Sayfa ilk açıldığında çalıştırıyoruz.
+    */
+
+    sliderlariAyarla();
+
+    silmeButonlariniAyarla();
+
+</script>
+
+}

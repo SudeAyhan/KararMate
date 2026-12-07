@@ -1,0 +1,294 @@
+﻿@{
+    ViewData["Title"] = "Karar Oluştur";
+
+    // Controller'dan gelen karar türü
+    string kararTuru = ViewBag.KararTuru;
+
+    // Controller'dan gelen kriterler
+    List<string> kriterler = ViewBag.Kriterler;
+}
+
+
+<div class="container py-5">
+
+
+    @* =====================================================
+       SAYFA BAŞLIĞI
+       ===================================================== *@
+
+    <div class="mb-5">
+
+        <span class="badge bg-primary-subtle text-primary px-3 py-2 mb-3">
+            Karar Oluştur
+        </span>
+
+        <h1 class="fw-bold">
+            @kararTuru
+        </h1>
+
+        <p class="text-muted">
+            Kararınız için önemli olan kriterleri belirleyin
+            ve ardından seçeneklerinizi ekleyin.
+        </p>
+
+    </div>
+
+
+
+    @* 
+        Form başlıyor.
+
+        Kullanıcı "Devam Et" butonuna bastığında
+        bu form HomeController içindeki
+        Secenekler() metoduna gönderilecek.
+    *@
+
+    <form asp-controller="Home"
+          asp-action="Secenekler"
+          method="post">
+
+
+        <div class="row g-4">
+
+
+            @* =================================================
+               SOL TARAF
+               ================================================= *@
+
+            <div class="col-lg-4">
+
+                <div class="hero-card">
+
+                    <h4 class="fw-bold mb-4">
+                        Karar Bilgileri
+                    </h4>
+
+
+                    @* Karar başlığı *@
+
+                    <div class="mb-4">
+
+                        <label class="form-label fw-semibold">
+                            Karar Başlığı
+                        </label>
+
+                        <input type="text"
+                               name="kararBasligi"
+                               class="form-control form-control-lg"
+                               placeholder="Örneğin: Yaz stajı seçimi"
+                               required />
+
+                    </div>
+
+
+                    @* Karar türünü gizli input ile gönderiyoruz.
+                       Kullanıcının seçtiği kategori kaybolmayacak. *@
+
+                    <input type="hidden"
+                           name="kararTuru"
+                           value="@kararTuru" />
+
+
+                    <div class="mb-4">
+
+                        <label class="form-label fw-semibold">
+                            Karar Türü
+                        </label>
+
+                        <input type="text"
+                               class="form-control form-control-lg"
+                               value="@kararTuru"
+                               readonly />
+
+                    </div>
+
+
+                    <div class="alert alert-light border">
+
+                        <strong>Nasıl çalışır?</strong>
+
+                        <p class="mb-0 mt-2 small text-muted">
+
+                            Her kriterin önemini belirleyin.
+                            Toplam oran daha sonra sistem tarafından
+                            değerlendirmede kullanılacaktır.
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            @* =================================================
+               SAĞ TARAF
+               ================================================= *@
+
+            <div class="col-lg-8">
+
+                <div class="hero-card">
+
+
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+
+                        <div>
+
+                            <h4 class="fw-bold mb-1">
+                                Değerlendirme Kriterleri
+                            </h4>
+
+                            <p class="text-muted mb-0">
+                                Her kriterin önem derecesini belirleyin.
+                            </p>
+
+                        </div>
+
+                        <span class="badge bg-primary">
+                            @kriterler.Count Kriter
+                        </span>
+
+                    </div>
+
+
+
+                    @* =================================================
+                       KRİTERLER
+
+                       Her kriterin adı ve ağırlığı forma gönderiliyor.
+                       ================================================= *@
+
+                    @for (int i = 0; i < kriterler.Count; i++)
+                    {
+                        <div class="criterion-row mb-4">
+
+
+                            @* Kriter adı *@
+
+                            <input type="hidden"
+                                   name="kriterAdlari"
+                                   value="@kriterler[i]" />
+
+
+                            <div class="d-flex justify-content-between mb-2">
+
+                                <label class="fw-semibold">
+                                    @kriterler[i]
+                                </label>
+
+                                <span class="text-primary fw-semibold">
+
+                                    <span class="weight-value">
+                                        25
+                                    </span>%
+
+                                </span>
+
+                            </div>
+
+
+                            @* Kriter önem derecesi *@
+
+                            <input type="range"
+                                   name="kriterAgirlari"
+                                   class="form-range criterion-range"
+                                   min="0"
+                                   max="100"
+                                   value="25" />
+
+                        </div>
+                    }
+
+
+
+                    @* =================================================
+                       TOPLAM AĞIRLIK
+                       ================================================= *@
+
+                    <div class="border-top pt-4 mt-4">
+
+                        <div class="d-flex justify-content-between">
+
+                            <strong>
+                                Toplam Önem Oranı
+                            </strong>
+
+                            <strong class="text-primary">
+
+                                <span id="totalWeight">
+                                    100
+                                </span>%
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+
+                    @* =================================================
+                       DEVAM ET BUTONU
+                       ================================================= *@
+
+                    <div class="text-end mt-4">
+
+                        <button type="submit"
+                                class="btn btn-karar px-4">
+
+                            Devam Et
+
+                        </button>
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+    </form>
+
+</div>
+
+
+
+@section Scripts {
+
+    <script>
+
+        /*
+            Sayfadaki bütün kriter sliderlarını buluyoruz.
+        */
+
+        const sliders =
+            document.querySelectorAll(".criterion-range");
+
+
+        /*
+            Her slider değiştiğinde
+            yanındaki yüzde değerini güncelliyoruz.
+        */
+
+        sliders.forEach(function (slider) {
+
+            slider.addEventListener("input", function () {
+
+                const valueElement =
+                    slider.parentElement.querySelector(".weight-value");
+
+                valueElement.textContent = slider.value;
+
+            });
+
+        });
+
+
+    </script>
+
+}

@@ -1,0 +1,414 @@
+﻿@{
+    ViewData["Title"] = "Bilgisayar Önerileri";
+
+    // Controller'dan gelen kullanıcı tercihleri
+    List<string> kullanimAmaclari = ViewBag.KullanimAmaclari;
+
+    string marka = ViewBag.Marka;
+
+    string bilgisayarTuru = ViewBag.BilgisayarTuru;
+
+    int butce = ViewBag.Butce;
+
+    string oncelik = ViewBag.Oncelik;
+
+
+    // Controller tarafından puanlanıp sıralanmış bilgisayarlar
+    List<KararMate.Controllers.HomeController.BilgisayarSonuc>
+        sonuclar = ViewBag.Sonuclar;
+}
+
+
+<div class="container py-5">
+
+
+    @* =====================================================
+       BAŞLIK
+       ===================================================== *@
+
+    <div class="text-center mb-5">
+
+        <span class="badge bg-success-subtle text-success px-3 py-2 mb-3">
+            Analiz Tamamlandı
+        </span>
+
+        <h1 class="fw-bold mb-3">
+            Size Uygun Bilgisayarlar
+        </h1>
+
+        <p class="text-muted mx-auto"
+           style="max-width: 700px;">
+
+            Tercihleriniz ve kullanım amacınız
+            değerlendirilerek bilgisayarlar sizin için
+            puanlandı ve sıralandı.
+
+        </p>
+
+    </div>
+
+
+
+    @* =====================================================
+       KULLANICI PROFİLİ
+       ===================================================== *@
+
+    <div class="hero-card mb-5">
+
+        <div class="d-flex align-items-center mb-4">
+
+            <div class="category-icon me-3 mb-0">
+                <i class="bi bi-person-check"></i>
+            </div>
+
+            <div>
+
+                <h4 class="fw-bold mb-1">
+                    Oluşturduğunuz Kullanıcı Profili
+                </h4>
+
+                <p class="text-muted mb-0">
+                    Sonuçlar bu tercihlere göre oluşturuldu.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="row g-3">
+
+
+            @* KULLANIM AMAÇLARI *@
+
+            <div class="col-md-6">
+
+                <div class="profile-info">
+
+                    <small class="text-muted">
+                        Kullanım amacı
+                    </small>
+
+                    <div class="fw-semibold mt-1">
+
+                        @string.Join(", ", kullanimAmaclari)
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            @* BÜTÇE *@
+
+            <div class="col-md-6">
+
+                <div class="profile-info">
+
+                    <small class="text-muted">
+                        Maksimum bütçe
+                    </small>
+
+                    <div class="fw-semibold mt-1">
+
+                        @butce.ToString("N0") TL
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            @* MARKA *@
+
+            <div class="col-md-6">
+
+                <div class="profile-info">
+
+                    <small class="text-muted">
+                        Marka tercihi
+                    </small>
+
+                    <div class="fw-semibold mt-1">
+
+                        @marka
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            @* BİLGİSAYAR TÜRÜ *@
+
+            <div class="col-md-6">
+
+                <div class="profile-info">
+
+                    <small class="text-muted">
+                        Bilgisayar türü
+                    </small>
+
+                    <div class="fw-semibold mt-1">
+
+                        @bilgisayarTuru
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            @* ÖNCELİK *@
+
+            <div class="col-md-6">
+
+                <div class="profile-info">
+
+                    <small class="text-muted">
+                        En önemli özellik
+                    </small>
+
+                    <div class="fw-semibold mt-1">
+
+                        @oncelik
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    @* =====================================================
+       EN İYİ SEÇENEK
+       ===================================================== *@
+
+    @{
+        var enIyi = sonuclar.First();
+    }
+
+
+    <div class="recommendation-card mb-5">
+
+        <div class="row align-items-center g-4">
+
+
+            <div class="col-lg-8">
+
+                <span class="recommendation-label">
+                    SİZE ÖNERİLEN
+                </span>
+
+
+                <h2 class="fw-bold mt-2 mb-2">
+                    @enIyi.Bilgisayar.Ad
+                </h2>
+
+
+                <p class="text-muted mb-3">
+
+                    @enIyi.Bilgisayar.Marka
+                    ·
+                    @enIyi.Bilgisayar.Tur
+
+                </p>
+
+
+                <p class="mb-0">
+
+                    <strong>Neden bu bilgisayar?</strong>
+
+                    <br />
+
+                    @enIyi.Neden
+
+                </p>
+
+            </div>
+
+
+            <div class="col-lg-4 text-lg-end">
+
+                <div class="score-label">
+                    Uyum Puanı
+                </div>
+
+
+                <div class="score-number">
+                    @enIyi.Puan
+                </div>
+
+
+                <div class="score-max">
+                    / 100
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    @* =====================================================
+       TÜM SONUÇLAR
+       ===================================================== *@
+
+    <div class="hero-card">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+
+            <div>
+
+                <h4 class="fw-bold mb-1">
+                    Bilgisayar Sıralaması
+                </h4>
+
+                <p class="text-muted mb-0">
+                    Sistem tarafından hesaplanan sonuçlar.
+                </p>
+
+            </div>
+
+            <span class="badge bg-primary">
+                @sonuclar.Count seçenek
+            </span>
+
+        </div>
+
+
+        @for (int i = 0; i < sonuclar.Count; i++)
+        {
+            var sonuc = sonuclar[i];
+
+            bool birinci = i == 0;
+
+
+            <div class="computer-result @(birinci ? "computer-result-best" : "")">
+
+
+                @* SIRA *@
+
+                <div class="computer-rank">
+
+                    @(i + 1)
+
+                </div>
+
+
+                @* BİLGİSAYAR BİLGİLERİ *@
+
+                <div class="computer-info flex-grow-1">
+
+                    <div class="d-flex align-items-center gap-2">
+
+                        <h5 class="fw-bold mb-1">
+                            @sonuc.Bilgisayar.Ad
+                        </h5>
+
+                        @if (birinci)
+                        {
+                            <span class="badge bg-primary">
+                                Önerilen
+                            </span>
+                        }
+
+                    </div>
+
+
+                    <div class="text-muted small">
+
+                        @sonuc.Bilgisayar.Marka
+                        ·
+                        @sonuc.Bilgisayar.Tur
+
+                    </div>
+
+
+                    <div class="small mt-2">
+
+                        @sonuc.Neden
+
+                    </div>
+
+                </div>
+
+
+                @* FİYAT *@
+
+                <div class="computer-price d-none d-md-block">
+
+                    <small class="text-muted">
+                        Fiyat
+                    </small>
+
+                    <div class="fw-semibold">
+
+                        @sonuc.Bilgisayar.Fiyat.ToString("N0") TL
+
+                    </div>
+
+                </div>
+
+
+                @* PUAN *@
+
+                <div class="computer-score">
+
+                    <div class="score-small">
+
+                        @sonuc.Puan
+
+                    </div>
+
+                    <small class="text-muted">
+                        / 100
+                    </small>
+
+                </div>
+
+
+            </div>
+        }
+
+    </div>
+
+
+
+    @* =====================================================
+       TEKRAR DENE / ANA SAYFA
+       ===================================================== *@
+
+    <div class="text-center mt-5">
+
+        <a asp-controller="Home"
+           asp-action="BilgisayarProfil"
+           class="btn btn-outline-primary me-2">
+
+            Tercihleri Değiştir
+
+        </a>
+
+
+        <a asp-controller="Home"
+           asp-action="Index"
+           class="btn btn-karar">
+
+            Ana Sayfa
+
+        </a>
+
+    </div>
+
+</div>
